@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#4f46e5">
+  <meta name="description" content="Offline Markdown folder reader">
+  <title>MD Viewer</title>
+
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+
+  <!-- Vditor's base CSS is the same one the VS Code extension uses. -->
+  <link rel="stylesheet" href="./vendor/vditor/dist/index.css">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <button id="btn-menu" class="icon-btn" type="button" aria-label="Toggle library">☰</button>
+      <div class="title-wrap">
+        <div id="doc-title" class="doc-title">MD Viewer</div>
+        <div id="doc-path" class="doc-path">Pick a folder to begin</div>
+      </div>
+      <button id="btn-font" class="icon-btn" type="button" aria-label="Font size">Aa</button>
+      <button id="btn-theme" class="icon-btn" type="button" aria-label="Toggle theme">🌙</button>
+      <button id="btn-outline" class="icon-btn" type="button" aria-label="Toggle outline">☰</button>
+    </header>
+
+    <div id="banner" class="banner hidden" role="status">
+      <span id="banner-text"></span>
+      <button id="banner-action" class="link-btn" type="button"></button>
+    </div>
+
+    <main class="main">
+      <!-- dim layer shown only while a drawer is open (mobile) -->
+      <div id="scrim" class="scrim hidden" aria-hidden="true"></div>
+
+      <!-- LEFT: library / folder tree -->
+      <aside id="library" class="library" aria-label="Markdown library">
+        <div class="drawer-head">
+          <strong>Library</strong>
+          <button id="btn-library-close" class="icon-btn" type="button" aria-label="Close library">×</button>
+        </div>
+
+        <div class="library-actions">
+          <button id="btn-folder" class="btn btn-primary" type="button">Choose folder</button>
+          <button id="btn-files" class="btn" type="button">Files</button>
+          <button id="btn-rescan" class="btn" type="button" title="Scan the folder again">Rescan</button>
+        </div>
+
+        <label class="search-wrap">
+          <span class="sr-only">Filter files</span>
+          <input id="filter" class="search" type="search" placeholder="Filter by name or path…" autocomplete="off">
+        </label>
+
+        <div id="status" class="status">No files loaded yet.</div>
+        <div id="tree" class="tree"></div>
+
+        <details class="paste-box">
+          <summary>Paste markdown instead</summary>
+          <textarea id="paste-area" rows="6" placeholder="# Paste your markdown here…"></textarea>
+          <button id="btn-paste" class="btn" type="button">View pasted text</button>
+        </details>
+
+        <p class="hint">Tip: on desktop, try this folder: <code>Demoproject</code>. Files are cached on this device.</p>
+      </aside>
+
+      <!-- RIGHT: reader -->
+      <section class="reader-pane" aria-label="Reader">
+        <div class="reader-toolbar">
+          <span class="toolbar-label">Reading</span>
+          <button id="btn-font-down" class="chip" type="button" aria-label="Smaller text">A−</button>
+          <span id="font-label" class="font-label">16px</span>
+          <button id="btn-font-up" class="chip" type="button" aria-label="Larger text">A+</button>
+          <span class="spacer"></span>
+          <button id="btn-copy" class="chip" type="button" title="Copy Markdown">
+            <span class="chip-icon">⧉</span><span class="chip-label">Copy MD</span>
+          </button>
+          <button id="btn-print" class="chip" type="button" title="Print / Save as PDF">
+            <span class="chip-icon">⎙</span><span class="chip-label">Print / PDF</span>
+          </button>
+        </div>
+
+        <article id="preview" class="vditor-reset reader"></article>
+
+        <div id="empty" class="empty">
+          <div class="empty-mark">MD</div>
+          <h2>Nothing open yet</h2>
+          <p>Choose a folder of <code>.md</code> files, then tap a file in the tree.</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- RIGHT drawer: outline -->
+    <aside id="outline" class="outline hidden" aria-label="Document outline">
+      <div class="outline-head">
+        <strong>Outline</strong>
+        <button id="btn-outline-close" class="icon-btn" type="button" aria-label="Close outline">×</button>
+      </div>
+      <nav id="outline-list"></nav>
+    </aside>
+  </div>
+
+  <input id="folder-input" type="file" webkitdirectory multiple hidden>
+  <input id="files-input" type="file" accept=".md,.markdown,text/markdown,text/plain" multiple hidden>
+
+  <script src="./vendor/vditor/dist/method.min.js"></script>
+  <script src="./reader.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

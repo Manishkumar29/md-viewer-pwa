@@ -1,0 +1,296 @@
+/* ------------------------------------------------------------------
+   Theme tokens. Changing [data-theme] on <html> flips the whole app.
+   Vditor has its own content themes; reader.js switches those too.
+------------------------------------------------------------------- */
+:root {
+  --bg: #f6f7fb;
+  --surface: #ffffff;
+  --surface-2: #eef0f6;
+  --text: #1e293b;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --accent: #4f46e5;
+  --accent-ink: #ffffff;
+  --danger: #b91c1c;
+  --reader-font: 16px;
+  --topbar-h: 56px;
+  --shadow: 0 8px 24px rgb(15 23 42 / 8%);
+}
+
+[data-theme="dark"] {
+  --bg: #0f172a;
+  --surface: #111c33;
+  --surface-2: #1b2942;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --border: #263553;
+  --accent: #818cf8;
+  --accent-ink: #0f172a;
+  --danger: #fca5a5;
+  --shadow: 0 8px 24px rgb(0 0 0 / 35%);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100vh;      /* fallback */
+  height: 100dvh;     /* real phone: follows the collapsing address bar */
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+body { overflow: hidden; }
+
+button, input, textarea { font: inherit; }
+button { cursor: pointer; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0;
+  margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+.hidden { display: none !important; }
+
+.app {
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ------------------------------ top bar ------------------------------ */
+.topbar {
+  height: var(--topbar-h);
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 max(10px, env(safe-area-inset-right)) 0 max(10px, env(safe-area-inset-left));
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  z-index: 30;
+}
+
+.title-wrap { flex: 1; min-width: 0; padding-left: 4px; }
+.doc-title {
+  font-size: 15px; font-weight: 650; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
+}
+.doc-path {
+  font-size: 11px; color: var(--muted); white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
+}
+
+.icon-btn {
+  width: 38px; height: 38px; flex: 0 0 auto;
+  border: 1px solid transparent; border-radius: 10px;
+  background: transparent; color: var(--text); font-size: 18px;
+  display: grid; place-items: center;
+}
+.icon-btn:hover { background: var(--surface-2); }
+
+.banner {
+  flex: 0 0 auto;
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 14px;
+  background: #fef3c7; color: #78350f;
+  border-bottom: 1px solid #fcd34d;
+  font-size: 13px;
+}
+[data-theme="dark"] .banner { background: #422006; color: #fde68a; border-color: #92400e; }
+.link-btn {
+  border: 0; background: transparent; color: inherit;
+  font-weight: 700; text-decoration: underline;
+}
+
+/* ------------------------------ layout ------------------------------ */
+.main { flex: 1; min-height: 0; display: flex; position: relative; }
+
+/* Dim the reading area while a drawer is open; lives inside .main so the
+   top bar stays clickable (you can always tap ☰ again to close). */
+.scrim {
+  position: absolute; inset: 0;
+  background: rgb(15 23 42 / 45%);
+  z-index: 18;
+}
+
+.library {
+  width: 300px; flex: 0 0 300px;
+  min-height: 0;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  padding: 12px;
+  gap: 10px;
+  z-index: 20;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Only visible when the library is a mobile drawer. */
+.drawer-head { display: none; align-items: center; justify-content: space-between; }
+
+.library-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.btn {
+  border: 1px solid var(--border); border-radius: 9px;
+  background: var(--surface-2); color: var(--text);
+  padding: 8px 11px; font-size: 13px; font-weight: 600;
+}
+.btn:hover { filter: brightness(0.97); }
+.btn-primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+.search-wrap { display: block; }
+.search {
+  width: 100%; padding: 9px 11px;
+  border: 1px solid var(--border); border-radius: 9px;
+  background: var(--bg); color: var(--text); font-size: 13px;
+}
+
+.status { font-size: 12px; color: var(--muted); min-height: 16px; }
+
+.tree { flex: 1; overflow: auto; font-size: 13px; padding-right: 2px; }
+.tree details { margin-left: 10px; }
+.tree summary {
+  cursor: pointer; padding: 5px 4px; font-weight: 650;
+  color: var(--muted); list-style: none;
+}
+.tree summary::before { content: "▸ "; }
+.tree details[open] > summary::before { content: "▾ "; }
+.tree .file {
+  display: block; width: 100%; text-align: left;
+  border: 0; background: transparent; color: var(--text);
+  padding: 6px 8px 6px 20px; border-radius: 7px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.tree .file:hover { background: var(--surface-2); }
+.tree .file.active { background: var(--accent); color: var(--accent-ink); }
+.tree .file small { color: var(--muted); font-size: 10px; }
+.tree .file.active small { color: inherit; opacity: 0.8; }
+
+.paste-box { border-top: 1px solid var(--border); padding-top: 8px; font-size: 12px; }
+.paste-box summary { cursor: pointer; color: var(--muted); }
+.paste-box textarea {
+  width: 100%; margin: 8px 0; padding: 8px;
+  border: 1px solid var(--border); border-radius: 8px;
+  background: var(--bg); color: var(--text); resize: vertical;
+}
+.hint { font-size: 11px; color: var(--muted); margin: 0; line-height: 1.5; }
+
+/* ------------------------------ reader ------------------------------ */
+.reader-pane {
+  flex: 1; min-width: 0; min-height: 0; overflow: auto;
+  background: var(--surface);
+  position: relative;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.reader-toolbar {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px max(14px, env(safe-area-inset-right)) 8px max(14px, env(safe-area-inset-left));
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+}
+.toolbar-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+.spacer { flex: 1; }
+.chip {
+  border: 1px solid var(--border); border-radius: 999px;
+  background: var(--bg); color: var(--text);
+  padding: 4px 10px; font-size: 12px;
+}
+.font-label { font-size: 11px; color: var(--muted); min-width: 34px; text-align: center; }
+
+.reader {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 28px max(18px, env(safe-area-inset-right)) 120px max(18px, env(safe-area-inset-left));
+  font-size: var(--reader-font);
+  line-height: 1.75;
+  min-height: 60vh;
+}
+/* Vditor sets its own font-size on .vditor-reset; the ID makes ours win. */
+#preview.reader { font-size: var(--reader-font); }
+#preview.reader img { max-width: 100%; height: auto; }
+#preview.reader pre { max-width: 100%; overflow: auto; }
+#preview.reader table { display: block; max-width: 100%; overflow: auto; }
+
+.empty {
+  position: absolute; inset: 48px 0 0 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  color: var(--muted); text-align: center; padding: 24px; pointer-events: none;
+}
+.empty-mark {
+  width: 64px; height: 64px; border-radius: 16px;
+  display: grid; place-items: center;
+  background: var(--surface-2); color: var(--accent);
+  font-weight: 800; letter-spacing: -.05em;
+}
+.empty h2 { color: var(--text); margin: 16px 0 4px; font-size: 18px; }
+.empty p { margin: 0; font-size: 13px; }
+
+/* ------------------------------ outline ------------------------------ */
+.outline {
+  position: absolute; top: 0; right: 0; bottom: 0;
+  width: min(300px, 82vw);
+  background: var(--surface); border-left: 1px solid var(--border);
+  box-shadow: var(--shadow); z-index: 25;
+  overflow: auto; padding: 12px;
+}
+.outline-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.outline nav a {
+  display: block; padding: 6px 8px; border-radius: 7px;
+  color: var(--text); text-decoration: none; font-size: 13px;
+}
+.outline nav a:hover { background: var(--surface-2); }
+.outline nav a.lvl-2 { padding-left: 18px; }
+.outline nav a.lvl-3 { padding-left: 30px; }
+.outline nav a.lvl-4 { padding-left: 42px; }
+.outline nav a.lvl-5 { padding-left: 54px; }
+.outline nav a.lvl-6 { padding-left: 66px; }
+
+/* ------------------------------ mobile ------------------------------ */
+@media (max-width: 720px) {
+  .library {
+    position: absolute; top: 0; left: 0; bottom: 0;
+    width: min(320px, 88vw); flex-basis: auto;
+    box-shadow: var(--shadow);
+    transform: translateX(-105%);
+    transition: transform .18s ease;
+  }
+  .library.open { transform: translateX(0); }
+  .drawer-head { display: flex; }
+
+  .reader-toolbar { gap: 4px; }
+  .toolbar-label { display: none; }
+  .reader { padding-top: 18px; }
+
+  .icon-btn { width: 44px; height: 44px; }
+  .reader {
+    padding-left: max(18px, env(safe-area-inset-left));
+    padding-right: max(18px, env(safe-area-inset-right));
+    padding-bottom: calc(110px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 480px) {
+  .topbar { gap: 2px; padding-left: max(6px, env(safe-area-inset-left)); padding-right: max(6px, env(safe-area-inset-right)); }
+  .title-wrap { padding-left: 2px; }
+  .doc-title { font-size: 14px; }
+  .reader-toolbar { padding-left: max(10px, env(safe-area-inset-left)); padding-right: max(10px, env(safe-area-inset-right)); }
+  .chip { padding: 6px 9px; }
+  .chip-label { display: none; }
+  .font-label { min-width: 30px; }
+  .reader { padding: 16px max(14px, env(safe-area-inset-right)) calc(110px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); }
+}
+
+/* ------------------------------ print ------------------------------ */
+@media print {
+  .topbar, .banner, .library, .outline, .reader-toolbar, .empty { display: none !important; }
+  .main, .reader-pane { display: block; overflow: visible; background: #fff; }
+  .reader { max-width: none; padding: 0; }
+}
