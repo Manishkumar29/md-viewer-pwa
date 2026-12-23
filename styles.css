@@ -254,7 +254,7 @@ button { cursor: pointer; }
 .outline nav a.lvl-6 { padding-left: 66px; }
 
 /* ------------------------------ mobile ------------------------------ */
-@media (max-width: 720px) {
+@media (max-width: 720px), (orientation: landscape) {
   .library {
     position: absolute; top: 0; left: 0; bottom: 0;
     width: min(320px, 88vw); flex-basis: auto;
