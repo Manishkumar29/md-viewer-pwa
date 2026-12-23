@@ -259,10 +259,9 @@ button { cursor: pointer; }
     position: absolute; top: 0; left: 0; bottom: 0;
     width: min(320px, 88vw); flex-basis: auto;
     box-shadow: var(--shadow);
-    transform: translateX(-105%);
-    transition: transform .18s ease;
+    transform: translateX(-100%);
   }
-  .library.open { transform: translateX(0); }
+  .library.open { transform: translateX(0); transition: transform .18s ease; }
   .drawer-head { display: flex; }
 
   .reader-toolbar { gap: 4px; }
